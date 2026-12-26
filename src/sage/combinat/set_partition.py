@@ -46,7 +46,7 @@ from sage.combinat.set_partition_iterator import (
 from sage.misc.inherit_comparison import InheritComparisonClasscallMetaclass
 from sage.misc.latex import latex
 from sage.misc.lazy_import import lazy_import
-from sage.misc.prandom import randint, random, sample
+from sage.misc.prandom import randint, randrange, sample
 from sage.rings.infinity import infinity
 from sage.rings.integer import Integer
 from sage.sets.disjoint_set import DisjointSet
@@ -3280,11 +3280,23 @@ class SetPartitions_setn(SetPartitions_set):
             sage: all(SetPartitions(n, k).random_element() in SetPartitions(n, k)
             ....:     for n in range(6) for k in range(n + 1) if k or not n)
             True
+
+        The probabilities are right if the number of set partitions is too
+        large for a float. About three out of four of these elements are a
+        block of their own::
+
+            sage: S = SetPartitions(800, 700)
+            sage: any(len(b) == 1 for b in S.random_element() if max(b) > 780)
+            True
         """
         def re(N, k):
             if N == 0:
                 return []
-            if stirling2(N - 1, k - 1) > random() * stirling2(N, k):
+            # stirling2(N, k) is positive here. It is the sum of
+            # stirling2(N - 1, k - 1) and k * stirling2(N - 1, k), and a
+            # summand that is 0 is never chosen, so this is also true for the
+            # next call. In particular, k is not 0.
+            if randrange(stirling2(N, k)) < stirling2(N - 1, k - 1):
                 return [[N - 1]] + re(N - 1, k - 1)
 
             p = re(N - 1, k)

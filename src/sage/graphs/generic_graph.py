@@ -5813,6 +5813,31 @@ class GenericGraph(GenericGraph_pyx):
             ...
             ValueError: the weight function cannot find the weight of (1, 2, 'a')
 
+        The weight function is used::
+
+            sage: g = Graph([(0, 1, 8), (0, 2, 2), (0, 3, 1), (1, 3, 9), (2, 3, 5)])
+            sage: basis = g.minimum_cycle_basis(weight_function=lambda e: 10 - e[2])
+            sage: sorted(sorted(c) for c in basis)
+            [[0, 1, 2, 3], [0, 1, 3]]
+
+        Edges without label have weight 1::
+
+            sage: g = Graph([(1, 2), (2, 3), (3, 1)])
+            sage: [sorted(c) for c in g.minimum_cycle_basis(by_weight=True)]
+            [[1, 2, 3]]
+
+        The vertices can be of any type, and labels that are not numbers are
+        ignored when the edges are not weighted::
+
+            sage: g = Graph([('a', 'b'), ('b', 'c'), ('c', 'a'), ('c', 'd')])
+            sage: [sorted(c) for c in g.minimum_cycle_basis()]
+            [['a', 'b', 'c']]
+            sage: g = graphs.Grid2dGraph(2, 3)
+            sage: sorted(sorted(c) for c in g.minimum_cycle_basis())
+            [[(0, 0), (0, 1), (1, 0), (1, 1)], [(0, 1), (0, 2), (1, 1), (1, 2)]]
+            sage: g = Graph([(1, 2, 'x'), (2, 3, 'y'), (3, 1, 'z')], weighted=True)
+            sage: [sorted(c) for c in g.minimum_cycle_basis()]
+            [[1, 2, 3]]
 
         .. SEEALSO::
 
